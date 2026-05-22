@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RUGBY LAWS // ATARI EDITION</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    :root {
+      --orange: #f77f00;
+      --cyan:   #00e5ff;
+      --green:  #39ff14;
+      --yellow: #ffe600;
+      --red:    #ff003c;
+      --bg:     #080810;
+      --panel:  #0d0d1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--cyan);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* CRT scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* CRT vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.75) 100%);
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      text-align: center;
+      padding: 40px 20px 20px;
+      border-bottom: 4px solid var(--orange);
+      position: relative;
+    }
+
+    .star-field {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: #fff;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; }
+      to   { opacity: 1; }
+    }
+
+    .title-block {
+      position: relative;
+      z-index: 1;
+    }
+
+    .title-top {
+      font-size: clamp(10px, 2.5vw, 18px);
+      color: var(--yellow);
+      text-shadow: 0 0 8px var(--yellow), 0 0 20px var(--yellow);
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+      animation: flicker 4s infinite;
+    }
+
+    .title-main {
+      font-size: clamp(20px, 6vw, 52px);
+      color: var(--orange);
+      text-shadow: 4px 4px 0 #7a3d00, 0 0 20px var(--orange), 0 0 40px #ff4400;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+    }
+
+    .title-sub {
+      font-size: clamp(8px, 1.8vw, 13px);
+      color: var(--green);
+      text-shadow: 0 0 8px var(--green);
+      letter-spacing: 4px;
+    }
+
+    .score-bar {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 20px;
+      font-size: clamp(7px, 1.5vw, 10px);
+      color: var(--cyan);
+    }
+
+    .score-bar span { color: var(--yellow); }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.4; }
+      97% { opacity: 1; }
+      98% { opacity: 0.2; }
+      99% { opacity: 1; }
+    }
+
+    /* ─── NAV / COIN INSERT ─── */
+    .coin-insert {
+      text-align: center;
+      padding: 12px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--orange);
+      font-size: 9px;
+      color: var(--orange);
+      animation: blink 1.2s step-end infinite;
+      letter-spacing: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 30px 16px;
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 36px 0 16px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: var(--orange);
+      box-shadow: 0 0 6px var(--orange);
+    }
+
+    .section-label h2 {
+      font-size: clamp(8px, 2vw, 12px);
+      color: var(--orange);
+      text-shadow: 0 0 8px var(--orange);
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    /* ─── LAW CARDS ─── */
+    .laws-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .law-card {
+      background: var(--panel);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 8px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.04);
+      padding: 16px;
+      position: relative;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+
+    .law-card:hover {
+      border-color: var(--orange);
+      box-shadow: 0 0 16px rgba(247,127,0,0.5), inset 0 0 20px rgba(247,127,0,0.08);
+    }
+
+    .law-card:hover .law-number {
+      color: var(--orange);
+      text-shadow: 0 0 10px var(--orange);
+    }
+
+    .law-number {
+      font-size: 9px;
+      color: var(--green);
+      text-shadow: 0 0 6px var(--green);
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .law-title {
+      font-size: clamp(9px, 2vw, 11px);
+      color: var(--yellow);
+      text-shadow: 0 0 6px var(--yellow);
+      margin-bottom: 10px;
+    }
+
+    .law-body {
+      font-size: 8px;
+      color: #aac;
+      line-height: 2;
+    }
+
+    .law-body em {
+      color: var(--cyan);
+      font-style: normal;
+    }
+
+    .corner {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-color: var(--cyan);
+      border-style: solid;
+    }
+    .law-card:hover .corner { border-color: var(--orange); }
+
+    .corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+    .corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+    .corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+    .corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+
+    /* ─── SCORING TABLE ─── */
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    .score-table th {
+      color: var(--orange);
+      text-shadow: 0 0 6px var(--orange);
+      font-size: 9px;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--orange);
+      text-align: left;
+      letter-spacing: 2px;
+    }
+
+    .score-table td {
+      font-size: 8px;
+      color: #aac;
+      padding: 10px 14px;
+      border-bottom: 1px solid #1a1a2e;
+    }
+
+    .score-table tr:hover td {
+      background: rgba(0,229,255,0.05);
+      color: var(--cyan);
+    }
+
+    .pts {
+      color: var(--green);
+      text-shadow: 0 0 6px var(--green);
+      font-size: 13px;
+    }
+
+    /* ─── PIXEL RUGBY FIELD ─── */
+    .field-wrapper {
+      text-align: center;
+      margin: 24px 0;
+    }
+
+    .pixel-field {
+      display: inline-block;
+      background: #0a2a0a;
+      border: 3px solid var(--green);
+      box-shadow: 0 0 20px rgba(57,255,20,0.3);
+      padding: 8px;
+      font-size: 9px;
+      color: var(--green);
+      text-shadow: 0 0 4px var(--green);
+      letter-spacing: 1px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* ─── MARQUEE TICKER ─── */
+    .ticker {
+      background: #000;
+      border-top: 2px solid var(--yellow);
+      border-bottom: 2px solid var(--yellow);
+      padding: 8px 0;
+      overflow: hidden;
+      margin: 24px 0;
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+      font-size: 9px;
+      color: var(--yellow);
+      text-shadow: 0 0 6px var(--yellow);
+      letter-spacing: 2px;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(100vw); }
+      to   { transform: translateX(-100%); }
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      border-top: 4px solid var(--orange);
+      margin-top: 40px;
+      font-size: 8px;
+      color: #556;
+      line-height: 2.5;
+    }
+
+    footer .game-over {
+      font-size: clamp(14px, 4vw, 28px);
+      color: var(--red);
+      text-shadow: 2px 2px 0 #600, 0 0 20px var(--red);
+      display: block;
+      margin-bottom: 16px;
+      animation: flicker 3s infinite;
+    }
+
+    /* ─── PIXEL DIVIDER ─── */
+    .px-divider {
+      text-align: center;
+      color: var(--orange);
+      font-size: 9px;
+      margin: 8px 0;
+      letter-spacing: 4px;
+    }
+
+    /* ─── LIVE CLOCK ─── */
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      background: #000;
+      border-bottom: 2px solid #1a1a2e;
+      font-size: 8px;
+    }
+
+    .hud-bar .hud-item { color: var(--cyan); letter-spacing: 1px; }
+    .hud-bar .hud-val  { color: var(--green); text-shadow: 0 0 4px var(--green); }
+
+    /* ─── HIGHLIGHT BOX ─── */
+    .highlight-box {
+      border: 2px solid var(--yellow);
+      box-shadow: 0 0 10px rgba(255,230,0,0.2);
+      background: rgba(255,230,0,0.04);
+      padding: 16px;
+      margin: 16px 0;
+      font-size: 8px;
+      color: #aac;
+      line-height: 2;
+    }
+
+    .highlight-box strong {
+      color: var(--yellow);
+      text-shadow: 0 0 6px var(--yellow);
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 500px) {
+      .laws-grid { grid-template-columns: 1fr; }
+      .score-bar { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HUD BAR ─── -->
+<div class="hud-bar">
+  <div class="hud-item">PLAYER <span class="hud-val">01</span></div>
+  <div class="hud-item">LIVES <span class="hud-val">■■■</span></div>
+  <div class="hud-item">TIME <span class="hud-val" id="clock">00:00</span></div>
+  <div class="hud-item">LEVEL <span class="hud-val">WORLD RUGBY</span></div>
+</div>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="star-field" id="stars"></div>
+  <div class="title-block">
+    <div class="title-top">&gt;&gt;&gt; WORLD RUGBY PRESENTS &lt;&lt;&lt;</div>
+    <div class="title-main">RUGBY LAWS</div>
+    <div class="title-sub">ATARI EDITION // EST. 1823</div>
+    <div class="score-bar">
+      <div>HIGH SCORE <span>00099999</span></div>
+      <div>SEASON <span>2025</span></div>
+      <div>EDITION <span>22.0</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── COIN INSERT ─── -->
+<div class="coin-insert">▶ INSERT COIN TO PLAY ◀ &nbsp;&nbsp; PRESS START FOR LAWS OF THE GAME &nbsp;&nbsp; ▶ INSERT COIN TO PLAY ◀</div>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker">
+  <span class="ticker-inner">
+    ★ TRY = 5 POINTS ★ CONVERSION = 2 POINTS ★ PENALTY GOAL = 3 POINTS ★ DROP GOAL = 3 POINTS ★ 15 PLAYERS PER SIDE ★ 80 MINUTES OF PLAY ★ NO FORWARD PASS ★ KNOCK-ON PENALISED ★ OFFSIDE ENDS YOUR RUN ★ PLAY THE BALL OR PAY THE PRICE ★
+  </span>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="container">
+
+  <!-- PIXEL FIELD -->
+  <div class="field-wrapper">
+    <div class="pixel-field">
+<pre>
+ ═══════════════════════════════════════════
+ ‖  IN-GOAL  ‖       FIELD OF PLAY       ‖  IN-GOAL  ‖
+ ‖           ‖    22m         22m         ‖           ‖
+ ═══════════════════════════════════════════
+   DEAD BALL LINE ←──────────────────→ DEAD BALL LINE
+</pre>
+    </div>
+  </div>
+
+  <!-- ── LAW 1: THE GROUND ── -->
+  <div class="section-label"><h2>LAW 01 // THE GROUND</h2></div>
+  <div class="highlight-box">
+    <strong>THE PITCH:</strong> The rectangular field of play shall not exceed <strong>100m</strong> in length and <strong>70m</strong> in width.
+    In-goal areas extend up to <strong>22m</strong> beyond each try line.
+    The playing enclosure includes the field of play, in-goal areas, and a buffer zone for players and officials.
+    All lines on the ground are part of the area they bound. The try line belongs to the in-goal.
+  </div>
+
+  <!-- ── LAW 2: THE BALL ── -->
+  <div class="section-label"><h2>LAW 02 // THE BALL</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">SPEC: 2.1</div>
+      <div class="law-title">SHAPE &amp; SIZE</div>
+      <div class="law-body">The ball is <em>oval</em> with four panels. Length: 280–300mm. Circumference (end-to-end): 740–770mm. Circumference (in width): 580–620mm.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">SPEC: 2.2</div>
+      <div class="law-title">WEIGHT &amp; PRESSURE</div>
+      <div class="law-body">Weight: <em>410–460g</em>. Air pressure at sea level: <em>65.71–68.75 kPa</em>. The referee may order a change of ball at any time.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 3: PLAYERS ── -->
+  <div class="section-label"><h2>LAW 03 // NUMBER OF PLAYERS</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 3.1</div>
+      <div class="law-title">TEAM SIZE</div>
+      <div class="law-body">Each team has <em>15 players</em> on the field. A team may start with fewer but must have at least <em>8 players</em> to begin.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 3.2</div>
+      <div class="law-title">REPLACEMENTS</div>
+      <div class="law-body">Up to <em>8 replacements</em> per match. A replaced player may return only to replace an injured front-row player. Blood replacements are temporary.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 3.3</div>
+      <div class="law-title">SCRUMS</div>
+      <div class="law-body">A team must be able to form a <em>contested scrum</em> with three front-row players or the referee may uncontested the scrum and award a penalty try if applicable.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 5: TIME ── -->
+  <div class="section-label"><h2>LAW 05 // TIME</h2></div>
+  <div class="highlight-box">
+    <strong>MATCH DURATION:</strong> Two halves of <strong>40 minutes</strong> each (running time). Half-time interval: max <strong>15 minutes</strong>.
+    Time is stopped for injuries and the referee's discretion. Play continues until the ball is dead after time expires in each half.
+    Extra time (if needed): two halves of <strong>10 minutes</strong>.
+  </div>
+
+  <!-- ── LAW 6 / SCORING ── -->
+  <div class="section-label"><h2>LAW 06 // SCORING // SELECT YOUR POINTS</h2></div>
+  <table class="score-table">
+    <tr>
+      <th>SCORE TYPE</th>
+      <th>HOW TO SCORE</th>
+      <th>PTS</th>
+    </tr>
+    <tr>
+      <td>TRY</td>
+      <td>Ground the ball in the opponent's in-goal area</td>
+      <td><span class="pts">5</span></td>
+    </tr>
+    <tr>
+      <td>PENALTY TRY</td>
+      <td>Awarded when foul play prevents a probable try</td>
+      <td><span class="pts">7</span></td>
+    </tr>
+    <tr>
+      <td>CONVERSION</td>
+      <td>Kick through the posts after a try</td>
+      <td><span class="pts">+2</span></td>
+    </tr>
+    <tr>
+      <td>PENALTY GOAL</td>
+      <td>Kick at goal from a penalty mark</td>
+      <td><span class="pts">3</span></td>
+    </tr>
+    <tr>
+      <td>DROP GOAL</td>
+      <td>Drop-kick through the posts during open play</td>
+      <td><span class="pts">3</span></td>
+    </tr>
+  </table>
+
+  <!-- ── LAW 8: ADVANTAGE ── -->
+  <div class="section-label"><h2>LAW 08 // ADVANTAGE</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 8.1</div>
+      <div class="law-title">PLAYING ADVANTAGE</div>
+      <div class="law-body">The referee allows play to continue after an infringement if the non-offending team gains a <em>clear territorial or tactical advantage</em>. Advantage is not "token" — it must be real.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 8.2</div>
+      <div class="law-title">DURATION</div>
+      <div class="law-body">Advantage ends when the non-offending team <em>scores, loses the ball</em>, or no advantage materialises. Referee calls "advantage over" and returns to the original infringement.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 9: OFFSIDE ── -->
+  <div class="section-label"><h2>LAW 09 // OFFSIDE &amp; ONSIDE</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 9.1</div>
+      <div class="law-title">OFFSIDE IN OPEN PLAY</div>
+      <div class="law-body">A player is offside if they are <em>in front of a teammate</em> who last played the ball. They must not interfere with play, approach the ball or an opponent, or obstruct.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 9.2</div>
+      <div class="law-title">GETTING ONSIDE</div>
+      <div class="law-body">An offside player becomes onside when: the ball carrier runs past them, a teammate runs past them, or the opposing team <em>runs 5 metres</em> with the ball or kicks it.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 9.3</div>
+      <div class="law-title">OFFSIDE AT RUCK/MAUL/SCRUM</div>
+      <div class="law-body">The <em>offside line</em> runs through the hindmost foot of the last player in the ruck, maul, or scrum. Backs must retire behind this line.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 11: KNOCK-ON ── -->
+  <div class="section-label"><h2>LAW 11 // KNOCK-ON &amp; THROW FORWARD</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 11.1</div>
+      <div class="law-title">KNOCK-ON</div>
+      <div class="law-body">When a player <em>fumbles, knocks, or propels</em> the ball forward with hand or arm and the ball touches the ground or another player — this is a knock-on. Penalty: scrum to opponents.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 11.2</div>
+      <div class="law-title">THROW FORWARD</div>
+      <div class="law-body">The ball must be passed <em>laterally or backward</em>. A pass thrown forward — even if caught — is illegal. Penalty: scrum at the point of the pass.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 11.3</div>
+      <div class="law-title">EXCEPTION</div>
+      <div class="law-body">A knock-on directly charged down from an opponent's kick is <em>not a knock-on</em>. Play continues normally.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 14: TACKLE ── -->
+  <div class="section-label"><h2>LAW 14 // THE TACKLE</h2></div>
+  <div class="highlight-box">
+    <strong>THE TACKLE:</strong> A ball carrier is tackled when held by one or more opponents and brought to the ground.
+    The tackled player must <strong>immediately</strong> make the ball available (release, pass, or push the ball).
+    The tackler must <strong>immediately</strong> release the ball carrier and roll away.
+    Both players must get up or move away before playing the ball.
+    Only players on their feet may play the ball at the tackle.
+  </div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 14.1</div>
+      <div class="law-title">GATE</div>
+      <div class="law-body">Players joining the tackle must arrive through the <em>"gate"</em> — from behind the hindmost foot of the tackle on their side. No arriving from the side or offside.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 14.2</div>
+      <div class="law-title">HIGH TACKLE</div>
+      <div class="law-body">Contact to the <em>head or neck</em> of a ball carrier is a high tackle. Penalties range from a penalty kick to a yellow or red card depending on severity.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 15: RUCK ── -->
+  <div class="section-label"><h2>LAW 15 // RUCK</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 15.1</div>
+      <div class="law-title">FORMATION</div>
+      <div class="law-body">A ruck forms when the ball is on the ground and <em>at least one player from each team</em> is in contact over the ball. Players must stay bound with at least one arm.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 15.2</div>
+      <div class="law-title">PLAYING THE BALL</div>
+      <div class="law-body">Players in a ruck <em>may not handle the ball</em> with their hands. The ball must be played with the feet. The scrumhalf may pick the ball once it has emerged from the ruck.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 15.3</div>
+      <div class="law-title">OFFSIDE AT RUCK</div>
+      <div class="law-body">Non-ruck players must be <em>behind the offside line</em> (hindmost foot of their side in the ruck). Entering from the side (not through the gate) is an infringement.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 16: MAUL ── -->
+  <div class="section-label"><h2>LAW 16 // MAUL</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 16.1</div>
+      <div class="law-title">FORMATION</div>
+      <div class="law-body">A maul forms when the ball carrier is held by opponents and <em>at least one teammate binds</em> on the ball carrier. All players must be on their feet and moving toward a goal line.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 16.2</div>
+      <div class="law-title">ROLLING MAUL</div>
+      <div class="law-body">A maul may move toward the try line. If it becomes <em>stationary for more than 5 seconds</em> or collapses, the referee awards a scrum to the team that did not take the ball in.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 19: SCRUM ── -->
+  <div class="section-label"><h2>LAW 19 // SCRUM // BOSS LEVEL</h2></div>
+  <div class="highlight-box">
+    <strong>SCRUM SEQUENCE:</strong>
+    Crouch → Bind → Set
+    <br>
+    8 forwards from each team (props, hooker, locks, flankers, number 8) bind together.
+    The hooker's team <strong>puts the ball in</strong> straight down the middle of the tunnel.
+    The hooker strikes for the ball. Props may not lift or pull.
+    The scrum must not wheel more than <strong>45 degrees</strong>.
+    Once the ball emerges at the back, the number 8 or scrumhalf may pick it up.
+  </div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 19.1</div>
+      <div class="law-title">WHEN A SCRUM IS AWARDED</div>
+      <div class="law-body">Scrum awarded for: <em>knock-on, forward pass, unplayable ruck/maul, intentional infringements</em>, or when the ref deems it appropriate after a stopped play.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 19.2</div>
+      <div class="law-title">BORING IN / LIFTING</div>
+      <div class="law-body">Props must not bore in (twist inward), lift opponents off the ground, or collapse the scrum. Each is a penalty offence. Repeated collapsing may lead to a yellow card.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 19.3</div>
+      <div class="law-title">SCRUM ENGAGEMENT</div>
+      <div class="law-body">Front rows must bind with <em>full arm</em> around the torso. Binding on the arm, sleeve, collar, or anywhere other than the body is illegal.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 18: LINEOUT ── -->
+  <div class="section-label"><h2>LAW 18 // LINEOUT</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 18.1</div>
+      <div class="law-title">WHEN &amp; WHERE</div>
+      <div class="law-body">Lineout awarded when the ball exits the field of play. Formed at the <em>point where the ball crossed</em> the touchline. Minimum of <em>two players</em> per team.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 18.2</div>
+      <div class="law-title">THE THROW</div>
+      <div class="law-body">The hooker throws the ball in. The throw must travel <em>at least 5m</em> and be thrown <em>straight down the middle</em> of the lineout corridor. Crooked throws concede the throw.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 18.3</div>
+      <div class="law-title">LIFTING &amp; JUMPING</div>
+      <div class="law-body">Players <em>may be lifted</em> to catch the ball. Lifters must use both hands and lower the jumper safely. No lifting may begin before the ball is thrown.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 18.4</div>
+      <div class="law-title">OFFSIDE AT LINEOUT</div>
+      <div class="law-body">Non-lineout players must stay <em>10m behind</em> the lineout until it ends. Lineout ends when: the ball or a player carrying it leaves the lineout, or a maul forms and moves away.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 20: PENALTIES ── -->
+  <div class="section-label"><h2>LAW 20 // PENALTIES &amp; FREE KICKS</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 20.1</div>
+      <div class="law-title">PENALTY KICK OPTIONS</div>
+      <div class="law-body">The non-offending team may: kick at goal, kick to touch, take a tap and play, or take a scrum. Must be taken at or behind the mark.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 20.2</div>
+      <div class="law-title">FREE KICK</div>
+      <div class="law-body">Awarded for less serious infringements. A <em>goal cannot be scored</em> directly from a free kick (unless the ball is charged down). May kick to touch or take a scrum.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">RULE: 20.3</div>
+      <div class="law-title">RETREATING</div>
+      <div class="law-body">Opponents must retreat <em>10 metres</em> from the mark (or their own goal line if that is closer) and may not interfere with the kick. Failure to retreat is a further penalty.</div>
+    </div>
+  </div>
+
+  <!-- ── LAW 21: DISCIPLINE ── -->
+  <div class="section-label"><h2>LAW 21 // DISCIPLINARY ACTION // POWER-UPS &amp; POWER-DOWNS</h2></div>
+  <div class="laws-grid">
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">CARD: YELLOW</div>
+      <div class="law-title">YELLOW CARD — SIN BIN</div>
+      <div class="law-body">Player sent to the sin bin for <em>10 minutes</em>. Team plays with 14. Reasons: deliberate/persistent infringement, dangerous play, professional foul, or referee obstruction.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">CARD: RED</div>
+      <div class="law-title">RED CARD — GAME OVER</div>
+      <div class="law-body">Player is sent off for the remainder of the match. Team plays with 14. Cannot be replaced. Given for severe foul play, head contact, or a second yellow card in the match.</div>
+    </div>
+    <div class="law-card">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="law-number">CARD: HIA</div>
+      <div class="law-title">HIA — HEAD INJURY ASSESSMENT</div>
+      <div class="law-body">A player suspected of concussion undergoes a <em>Head Injury Assessment</em>. A temporary replacement covers while assessed. Failing HIA = permanently removed from match.</div>
+    </div>
+  </div>
+
+  <!-- ── GOLDEN RULES ── -->
+  <div class="section-label"><h2>// GOLDEN RULES // CHEAT CODE SHEET</h2></div>
+  <div class="highlight-box">
+    <strong>▶ NO FORWARD PASS</strong> — the ball must never travel forward from hand to hand<br>
+    <strong>▶ NO KNOCK-ON</strong> — do not fumble the ball forward<br>
+    <strong>▶ OFFSIDE KILLS THE PLAY</strong> — always stay behind the last foot<br>
+    <strong>▶ RELEASE AT THE TACKLE</strong> — both tackler and tackled must act immediately<br>
+    <strong>▶ BIND PROPERLY</strong> — full arm around the body in scrums and mauls<br>
+    <strong>▶ RESPECT THE GATE</strong> — always join rucks and mauls from behind<br>
+    <strong>▶ PLAY TO THE WHISTLE</strong> — advantage is always in play<br>
+    <strong>▶ PROTECT THE HEAD</strong> — high tackles are never acceptable<br>
+    <strong>▶ STRAIGHT LINEOUT THROW</strong> — no crooked throws<br>
+    <strong>▶ 10-METRE RETREAT</strong> — give ground at penalties and kick-offs
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <span class="game-over">GAME ON</span>
+  <div class="px-divider">◀ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ▶</div>
+  <br>
+  LAWS BASED ON WORLD RUGBY LAWS OF THE GAME // EDITION 2024<br>
+  WORLD RUGBY © 1886 — ARCADE VERSION DESIGNED FOR EDUCATIONAL USE<br>
+  <br>
+  MADE WITH PIXELS &amp; PASSION
+  <br><br>
+  <div class="px-divider">INSERT COIN TO CONTINUE_</div>
+</footer>
+
+<script>
+  // ── STAR FIELD ──
+  const starField = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top  = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    s.style.animationDuration = (1.5 + Math.random() * 3) + 's';
+    starField.appendChild(s);
+  }
+
+  // ── LIVE CLOCK ──
+  function updateClock() {
+    const now = new Date();
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clock').textContent = mm + ':' + ss;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
